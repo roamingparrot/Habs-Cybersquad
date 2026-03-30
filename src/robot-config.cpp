@@ -10,7 +10,7 @@ vex::competition Competition;
 bool calibrating = false;
 
 // Flip this value if the PTO piston engages the wrong direction
-const bool PTO_OUTTAKE_STATE = false;
+const bool PTO_OUTTAKE_STATE = true;
 
 // Max drive speed for non-PTO drivetrain motors (0-100)
 const float DRIVE_SPEED_CAP = 70;

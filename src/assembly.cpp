@@ -51,7 +51,7 @@ void Assembly::handleIntake() {
         intake_motors.spin(vex::reverse, 6, volt);
     } else if (!Controller.ButtonL1.pressing() && !Controller.ButtonL2.pressing()) {
         // Only stop if outtake buttons aren't controlling the intake
-        intake_motors.stop();
+        intake_motors.stop(vex::brakeType::brake);
     }
 }
 
