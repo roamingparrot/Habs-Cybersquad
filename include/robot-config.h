@@ -11,6 +11,9 @@ extern vex::competition Competition;
 extern bool calibrating;
 extern bool force_calibrate_inertial;
 
+extern const bool PTO_OUTTAKE_STATE;
+extern const float DRIVE_SPEED_CAP;
+
 extern Assembly assembly;
 
 void init(void);

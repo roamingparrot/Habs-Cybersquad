@@ -4,30 +4,39 @@
 
 using namespace vex;
 
-enum lift_positions : int { IDLE = 229, LOADING = 206, SCORING = 99 };
-
 class Assembly {
 public:
     Assembly(
-        mik::motor_group lift_arm_motors,
-        mik::motor intake_motor, 
-        vex::rotation lift_arm_encoder,
-        mik::piston long_piston
+        mik::motor_group intake_motors,
+        mik::piston matchloader,
+        mik::piston goalControl,
+        mik::piston descorer,
+        mik::piston jumbler,
+        mik::piston pto_piston,
+        mik::motor* left_back_motor,
+        mik::motor* right_back_motor
     );
-    
+
     void init();
     void control();
 
-    void move_lift_arm();
-    void lift_arm_control();
-    void intake_motors_control();
-    void long_piston_control();
+    void handleIntake();
+    void handleOuttake();
+    void handleDescorer();
+    void pto_control();
 
-    int lift_arm_position = IDLE;
-    vex::task lift_task;
-    
-    mik::motor_group lift_arm_motors;
-    mik::motor intake_motor;
-    vex::rotation lift_arm_encoder;
-    mik::piston long_piston;
+    bool pto_in_outtake = false;
+    bool hammer = true;
+    bool isDescorerUp = false;
+    vex::timer cooldownTimer;
+    vex::timer cooldownTimerM;
+
+    mik::motor_group intake_motors;
+    mik::piston matchloader;
+    mik::piston goalControl;
+    mik::piston descorer;
+    mik::piston jumbler;
+    mik::piston pto_piston;
+    mik::motor* left_back_motor;
+    mik::motor* right_back_motor;
 };

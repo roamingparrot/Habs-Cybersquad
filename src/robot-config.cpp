@@ -9,6 +9,12 @@ vex::competition Competition;
 
 bool calibrating = false;
 
+// Flip this value if the PTO piston engages the wrong direction
+const bool PTO_OUTTAKE_STATE = false;
+
+// Max drive speed for non-PTO drivetrain motors (0-100)
+const float DRIVE_SPEED_CAP = 70;
+
 // Allows recalibration of the inertial using MINIMUN_INERTIAL_CALIBRATION_ERROR
 bool force_calibrate_inertial = true;
 
@@ -50,26 +56,28 @@ Chassis chassis(
 
 Assembly assembly(
 	mik::motor_group({
-		mik::motor(PORT13, true, green_18_1, "left_lift_motor"),
-		mik::motor(PORT20, false, green_18_1, "right_lift_motor")
+		mik::motor(PORT18, true, green_18_1, "intake_motor_a"),
+		mik::motor(PORT17, true, green_18_1, "intake_motor_b")
 	}),
-
-	mik::motor(PORT16, false, blue_6_1, "intake_motor"),
-	vex::rotation(PORT11),
-	mik::piston(PORT_A)
+	mik::piston(PORT_E),  // matchloader
+	mik::piston(PORT_A),  // goalControl
+	mik::piston(PORT_G),  // descorer
+	mik::piston(PORT_F),  // jumbler
+	mik::piston(PORT_H, !PTO_OUTTAKE_STATE),
+	&chassis.left_drive.getMotors()[2],
+	&chassis.right_drive.getMotors()[2]
 );
 
 /** Allows UI to display all motor values */
 void log_motors() {
     config_add_motors({
 		// Add all mik motor groups in here
-		chassis.left_drive, 
-		chassis.right_drive, 
-		assembly.lift_arm_motors
-    }, 
+		chassis.left_drive,
+		chassis.right_drive,
+		assembly.intake_motors
+    },
 	{
 		// Add all mik motors in here
-		assembly.intake_motor
     }
   );
 }

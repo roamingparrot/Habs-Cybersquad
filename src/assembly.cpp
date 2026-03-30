@@ -2,84 +2,82 @@
 
 using namespace vex;
 
-// Pass in the devices we want to use
 Assembly::Assembly(
-    mik::motor_group lift_arm_motors,
-    mik::motor intake_motor, 
-    vex::rotation lift_arm_encoder,
-    mik::piston long_piston
+    mik::motor_group intake_motors,
+    mik::piston matchloader,
+    mik::piston goalControl,
+    mik::piston descorer,
+    mik::piston jumbler,
+    mik::piston pto_piston,
+    mik::motor* left_back_motor,
+    mik::motor* right_back_motor
 ) :
-    // Assign the ports to the devices
-    lift_arm_motors(lift_arm_motors),
-    intake_motor(intake_motor),
-    lift_arm_encoder(lift_arm_encoder),
-    long_piston(long_piston) // Make sure when using a 3 wire device that isnt mik::piston you convert the port. `to_triport(PORT_A)`.
+    intake_motors(intake_motors),
+    matchloader(matchloader),
+    goalControl(goalControl),
+    descorer(descorer),
+    jumbler(jumbler),
+    pto_piston(pto_piston),
+    left_back_motor(left_back_motor),
+    right_back_motor(right_back_motor)
 {};
 
-// You want to call this function once in the user control function in main.
 void Assembly::init() {
-    // Create the task to move the lift arm. We only want one task to be created
-    lift_task = vex::task([](){
-        assembly.move_lift_arm();
-        return 0;
-    });
-    // To stop the task do `assembly.lift_task.stop();`
-} 
+    intake_motors.setVelocity(100, percent);
+}
 
-// You want to put this function inside the user control loop in main.
 void Assembly::control() {
-    lift_arm_control();
-    intake_motors_control();
-    long_piston_control();
+    pto_control();
+    handleIntake();
+    handleOuttake();
+    handleDescorer();
 }
 
-void Assembly::move_lift_arm() {
-    // Create a proportional controller. Increase the P just enough so there isn't much oscillation.
-    PID lift_PID(.1, 0, 0);
-    while (true) {
-        // How far we need to move until desired angle
-        float error = lift_arm_position - lift_arm_encoder.angle();
-        // Converting error into motor voltage
-        float output = lift_PID.compute(error);
-        lift_arm_motors.spin(fwd, output, volt);
-        vex::this_thread::sleep_for(20);
+void Assembly::handleIntake() {
+    // Toggle matchloader with 700ms cooldown
+    if (Controller.ButtonRight.pressing() && cooldownTimer.time(msec) > 700) {
+        isDescorerUp = !isDescorerUp;
+        matchloader.set(isDescorerUp);
+        cooldownTimer.reset();
+    }
+
+    // R1: intake forward + jumbler off
+    if (Controller.ButtonR1.pressing()) {
+        intake_motors.spin(fwd, 12, volt);
+        jumbler.set(false);
+    } else if (Controller.ButtonLeft.pressing()) {
+        intake_motors.spin(vex::reverse, 12, volt);
+    } else if (!Controller.ButtonL1.pressing() && !Controller.ButtonL2.pressing()) {
+        // Only stop if outtake buttons aren't controlling the intake
+        intake_motors.stop();
     }
 }
 
-void Assembly::lift_arm_control() {
-    // new_press macro only allows input to go through when button is pressed. Resets after button is released.
-    if (btnX_new_press(Controller.ButtonX.pressing())) {
-        // If Up arrow is pressed it will swap lift positions between scoring and loading
-        if (lift_arm_position != SCORING) {
-            lift_arm_position = SCORING; // Lift task will read this value
-        } else {
-            lift_arm_position = LOADING;
-        }
-    } else if (btnUp_new_press(Controller.ButtonUp.pressing())) {
-        // If Up arrow is pressed it will swap lift positions between loading and idle
-        if (lift_arm_position != LOADING) {
-            lift_arm_position = LOADING;
-        } else {
-            lift_arm_position = IDLE;
-        }
-    }
-}
-
-// Spins intake forward if L1 is being held, reverse if L2 is being held; stops otherwise
-void Assembly::intake_motors_control() {
+void Assembly::handleOuttake() {
     if (Controller.ButtonL1.pressing()) {
-        intake_motor.spin(fwd, 12, volt);
+        jumbler.set(true);
+        descorer.set(false);
+        intake_motors.spin(fwd, 12, volt);
     } else if (Controller.ButtonL2.pressing()) {
-        intake_motor.spin(fwd, -12, volt);
-    } else {
-        intake_motor.stop();
+        jumbler.set(true);
+        descorer.set(true);
+        intake_motors.spin(fwd, 12, volt);
+    }
+
+    if (Controller.ButtonDown.pressing()) {
+        jumbler.set(false);
     }
 }
 
-
-// Extends or retracts piston when button A is pressed, can only extend or retract again until button A is released and pressed again
-void Assembly::long_piston_control() {
-    if (btnA_new_press(Controller.ButtonA.pressing())) {
-        long_piston.toggle();
+void Assembly::handleDescorer() {
+    if (Controller.ButtonR2.pressing() && cooldownTimerM.time(msec) > 700) {
+        hammer = !hammer;
+        goalControl.set(hammer);
+        cooldownTimerM.reset();
     }
+}
+
+// When PTO is engaged, back motors + intake spin for outtake
+void Assembly::pto_control() {
+    // PTO logic is handled in a separate session
 }
