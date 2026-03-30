@@ -1,0 +1,18 @@
+{
+	"project": {
+		"name": "Habs_cybersquad",
+		"slot": 1,
+		"description": "Press X to hide auton selector",
+		"platform": "V5",
+		"creationDate": "Mon, 30 Mar 2026 12:51:48 GMT",
+		"language": "cpp",
+		"sdkVersion": "V5_20240802_15_00_00",
+		"cpp": {
+			"includePath": []
+		}
+	},
+	"extension": {
+		"version": "0.8.2026020401",
+		"json": 1
+	}
+}
