@@ -23,7 +23,7 @@ Assembly::Assembly(
 {};
 
 void Assembly::init() {
-    // No background tasks needed
+    intake_motors.setStopping(vex::brakeType::brake);
 }
 
 void Assembly::control() {
@@ -47,6 +47,8 @@ void Assembly::handleIntake() {
         jumbler.set(false);
     } else if (Controller.ButtonLeft.pressing()) {
         intake_motors.spin(vex::reverse, 12, volt);
+    } else if (Controller.ButtonUp.pressing()) {
+        intake_motors.spin(vex::reverse, 6, volt);
     } else if (!Controller.ButtonL1.pressing() && !Controller.ButtonL2.pressing()) {
         // Only stop if outtake buttons aren't controlling the intake
         intake_motors.stop();
@@ -77,7 +79,18 @@ void Assembly::handleDescorer() {
     }
 }
 
-// When PTO is engaged, back motors + intake spin for outtake
 void Assembly::pto_control() {
-    // PTO logic is handled in a separate session
+    if (Controller.ButtonL1.pressing() || Controller.ButtonL2.pressing()) {
+        if (!pto_in_outtake) {
+            pto_piston.set(PTO_OUTTAKE_STATE);
+            pto_in_outtake = true;
+        }
+        left_back_motor->spin(fwd, 12, volt);
+        right_back_motor->spin(fwd, 12, volt);
+    } else {
+        if (pto_in_outtake) {
+            pto_piston.set(!PTO_OUTTAKE_STATE);
+            pto_in_outtake = false;
+        }
+    }
 }
