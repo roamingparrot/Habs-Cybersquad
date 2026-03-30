@@ -23,7 +23,7 @@ Assembly::Assembly(
 {};
 
 void Assembly::init() {
-    intake_motors.setVelocity(100, percent);
+    // No background tasks needed
 }
 
 void Assembly::control() {
