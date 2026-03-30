@@ -37,11 +37,11 @@ Chassis chassis(
 		mik::motor(PORT1, false, blue_6_1, "right_back_motor")
     }),
 
-    PORT18, // Inertia sensor port
-    360,    // Inertial scale, value that reads after turning robot a full 360
+    PORT12, // Inertia sensor port
+    359.4,    // Inertial scale, value that reads after turning robot a full 360
 
-    PORT19, // Forward Tracker Port
-    -2,     // Forward Tracker wheel diameter in inches (negative flips direction)
+    PORT20, // Forward Tracker Port
+    2,     // Forward Tracker wheel diameter in inches (negative flips direction)
     0,      // Forward Tracker center distance in inches (a positive distance corresponds to a tracker on the right side of the robot, negative is left)
 
     PORT15,  // Sideways tracker port
