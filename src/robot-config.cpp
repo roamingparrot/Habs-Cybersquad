@@ -44,7 +44,7 @@ Chassis chassis(
     -2,     // Forward Tracker wheel diameter in inches (negative flips direction)
     0,      // Forward Tracker center distance in inches (a positive distance corresponds to a tracker on the right side of the robot, negative is left)
 
-    PORT15,  // Sideways tracker port
+    PORT9,  // Sideways tracker port
     2,       // Sideways tracker wheel diameter in inches (negative flips direction)
     0.3,     // Sideways tracker center distance in inches (positive distance is behind the center of the robot, negative is in front)
 
