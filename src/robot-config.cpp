@@ -27,14 +27,14 @@ static const float MINIMUN_INERTIAL_CALIBRATION_ERROR = .05;
 Chassis chassis(
     // Drivetrain motors
     mik::motor_group({
-		mik::motor(PORT8, true, blue_6_1, "left_front_motor"),
-		mik::motor(PORT6, false, blue_6_1, "left_middle_motor"),
-		mik::motor(PORT5, true, blue_6_1, "left_back_motor")
+		mik::motor(PORT8, false, blue_6_1, "left_front_motor"),
+		mik::motor(PORT6, true, blue_6_1, "left_middle_motor"),
+		mik::motor(PORT5, false, blue_6_1, "left_back_motor")
     }),
     mik::motor_group({
-		mik::motor(PORT2, false, blue_6_1, "right_front_motor"),
-		mik::motor(PORT4, true, blue_6_1, "right_middle_motor"),
-		mik::motor(PORT1, false, blue_6_1, "right_back_motor")
+		mik::motor(PORT2, true, blue_6_1, "right_front_motor"),
+		mik::motor(PORT4, false, blue_6_1, "right_middle_motor"),
+		mik::motor(PORT1, true, blue_6_1, "right_back_motor")
     }),
 
     PORT12, // Inertia sensor port
