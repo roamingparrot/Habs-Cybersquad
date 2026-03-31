@@ -467,6 +467,7 @@ void PID_tuner() {
 		}
 		if (btnX_new_press(Controller.ButtonX.pressing())) {
 			user_control_task.suspend();
+			assembly.pto_piston.set(!PTO_OUTTAKE_STATE);
 			test_movements_task = vex::task([](){
 				test_movements_func();
 				return 0;
