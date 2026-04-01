@@ -107,8 +107,8 @@ void Assembly::pto_control() {
         }
 
         if (pto_in_outtake) {
-            left_back_motor->stop(vex::brakeType::coast);
-            right_back_motor->stop(vex::brakeType::coast);
+            left_back_motor->stop(vex::brakeType::hold);
+            right_back_motor->stop(vex::brakeType::hold);
 
             bool driving = fabs(Controller.Axis3.value()) > 5
                         || fabs(Controller.Axis1.value()) > 5;

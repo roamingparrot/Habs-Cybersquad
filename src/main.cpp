@@ -29,7 +29,7 @@ void user_control(void) {
     while (calibrating) { task::sleep(50); }
 
     // How you want your drivetrain to stop during driver
-    chassis.set_brake_type(brakeType::coast);
+    chassis.set_brake_type(brakeType::hold);
     
     assembly.init();
 
