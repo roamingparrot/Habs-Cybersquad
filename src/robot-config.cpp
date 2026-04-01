@@ -50,7 +50,10 @@ Chassis chassis(
 
     mik::distance_reset({
 		// A distance sensor that is mounted on the front of the robot and is offset by 5 inches to the right and 3.5 inches forward from the tracking center 
-		mik::distance(PORT17, rear_sensor, 5, 3.5)
+		mik::distance(PORT19, front_sensor, 5, 3.5),
+		mik::distance(PORT16, left_sensor, 5, 3.5),
+		mik::distance(PORT15, right_sensor, 5, 3.5)
+
     })
 );
 

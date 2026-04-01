@@ -85,10 +85,12 @@ void Assembly::pto_control() {
             pto_piston.set(PTO_OUTTAKE_STATE);
             pto_in_outtake = true;
         }
-        left_back_motor->spin(fwd, 12, volt);
-        right_back_motor->spin(fwd, 12, volt);
+        left_back_motor->spin(fwd, -12, volt);
+        right_back_motor->spin(fwd, -12, volt);
     } else {
         if (pto_in_outtake) {
+            left_back_motor->stop(vex::brakeType::coast);
+            right_back_motor->stop(vex::brakeType::coast);
             pto_piston.set(!PTO_OUTTAKE_STATE);
             pto_in_outtake = false;
         }
