@@ -80,19 +80,44 @@ void Assembly::handleDescorer() {
 }
 
 void Assembly::pto_control() {
-    if (Controller.ButtonL1.pressing() || Controller.ButtonL2.pressing()) {
-        if (!pto_in_outtake) {
+    static const int PTO_ENGAGE_DELAY_MS = 100;
+
+    bool outtake_pressed = Controller.ButtonL1.pressing() || Controller.ButtonL2.pressing();
+
+    if (outtake_pressed) {
+        if (!pto_in_outtake && !pto_piston_switching) {
             pto_piston.set(PTO_OUTTAKE_STATE);
-            pto_in_outtake = true;
+            ptoEngageTimer.reset();
+            pto_piston_switching = true;
         }
-        left_back_motor->spin(fwd, -12, volt);
-        right_back_motor->spin(fwd, -12, volt);
+
+        if (pto_piston_switching && ptoEngageTimer.time(msec) >= PTO_ENGAGE_DELAY_MS) {
+            pto_in_outtake = true;
+            pto_piston_switching = false;
+        }
+
+        if (pto_in_outtake) {
+            left_back_motor->spin(fwd, -12, volt);
+            right_back_motor->spin(fwd, -12, volt);
+        }
     } else {
+        if (pto_piston_switching) {
+            pto_piston.set(!PTO_OUTTAKE_STATE);
+            pto_piston_switching = false;
+        }
+
         if (pto_in_outtake) {
             left_back_motor->stop(vex::brakeType::coast);
             right_back_motor->stop(vex::brakeType::coast);
-            pto_piston.set(!PTO_OUTTAKE_STATE);
-            pto_in_outtake = false;
+
+            bool driving = fabs(Controller.Axis3.value()) > 5
+                        || fabs(Controller.Axis1.value()) > 5;
+            bool still_outtaking = Controller.ButtonR1.pressing()
+                                || Controller.ButtonR2.pressing();
+            if (driving && !still_outtaking) {
+                pto_piston.set(!PTO_OUTTAKE_STATE);
+                pto_in_outtake = false;
+            }
         }
     }
 }

@@ -26,6 +26,8 @@ public:
     void pto_control();
 
     bool pto_in_outtake = false;
+    bool pto_piston_switching = false;
+    vex::timer ptoEngageTimer;
     bool hammer = true;
     bool isDescorerUp = false;
     vex::timer cooldownTimer;
