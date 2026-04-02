@@ -5,11 +5,12 @@ using namespace mik;
 
 void relative_mode_constants() {
   	default_constants();
-	chassis.set_drive_constants(10, 1.1, 0, 0, 0);
+	chassis.set_drive_constants(10, 1.7, 0.04, 16, 5);
 }
 
 void odom_mode_constants() {
 	odom_constants();
+	chassis.set_drive_constants(10, 0, 0, 0, 0);
 }
 
 void test_drive() {
