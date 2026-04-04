@@ -5,7 +5,9 @@ using namespace mik;
 
 void relative_mode_constants() {
   	default_constants();
-	chassis.set_drive_constants(10, 1.7, 0.04, 16, 5);
+	chassis.set_drive_constants(10, 1.2, 0, 7, 0);
+	chassis.set_turn_constants(12, 0.837, 0.021, 7.386, 0);
+	chassis.drive_settle_time = 130;
 }
 
 void odom_mode_constants() {
@@ -195,7 +197,7 @@ void config_tune_drive() {
 
 	int y_min = -30;
 	int y_max = 50;
-	int time_spent_graphing_ms = 6000; 
+	int time_spent_graphing_ms = 4000; 
 
 	graph_scr->set_plot_bounds(y_min, y_max, 0, time_spent_graphing_ms, 1, 1);
 	graph_scr->set_plot({actual_plot, set_point_plot}, {{"Actual", 0x002E8B59}, {"SetPoint", 0x00FA8072}});
@@ -280,7 +282,7 @@ void config_tune_turn() {
 
   int y_min = -10;
   int y_max = 370;
-  int time_spent_graphing_ms = 10000; 
+  int time_spent_graphing_ms = 5000; 
 
 	graph_scr->set_plot_bounds(y_min, y_max, 0, time_spent_graphing_ms, 1, 1);
 	graph_scr->set_plot({

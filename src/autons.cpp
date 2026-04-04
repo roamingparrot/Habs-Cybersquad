@@ -167,10 +167,88 @@ std::string red_left_elim(bool calibrate, auto_variation var, bool get_name) {
 std::string red_right_winpoint(bool calibrate, auto_variation var, bool get_name) { 
     if (get_name) { return "red right winpoint"; }
     if (calibrate) {
-        chassis.set_coordinates(0, 0, 0);
-        
+        chassis.set_coordinates(-47.777, 0, 270);
         return "";
     }
+        // assembly.intake_motors.stop(vex::brakeType::brake);
+        assembly.intake_motors.spin(fwd, 12, volt);
+        chassis.drive_to_point(-30.856, 0);
+        chassis.turn_to_point(-57.856, 0);
+        wait(100, msec);
+        chassis.turn_to_point(-104, 17);
+        chassis.turn_to_point(104, 17);
+        chassis.turn_to_point(-104, 17);
+        chassis.turn_to_point(104, 17);
+        chassis.turn_to_point(-57.856, 0);
+        chassis.drive_to_point(-57.856, 0);
+        chassis.turn_to_point(-62.111, 0);
+        chassis.drive_to_point(-62.111, 0);
+        chassis.turn_to_point(-47.777, 0);
+        chassis.drive_to_point(-47.777, 0);
+        chassis.turn_to_point(-24.036, -23.221);
+        chassis.drive_to_point(-24.036, -23.221);
+        chassis.turn_to_point(-10.598, -11.351);
+        chassis.drive_to_point(-10.598, -11.351);
+        chassis.turn_to_point(-48.001, -47.186);
+        chassis.drive_to_point(-48.001, -47.186);
+        chassis.turn_to_point(-62.111, -47.41);
+        chassis.drive_to_point(-62.111, -47.41);
+        chassis.turn_to_point(-48.001, -47.186);
+        chassis.drive_to_point(-48.001, -47.186);
+        chassis.turn_to_point(-24.036, -60);
+        chassis.drive_to_point(-24.036, -60);
+        chassis.turn_to_point(0, -60);
+        chassis.drive_to_point(0, -60);
+        chassis.turn_to_point(24.036, -60);
+        chassis.drive_to_point(24.036, -60);
+        chassis.turn_to_point(35.316, -47.41);
+        chassis.drive_to_point(35.316, -47.41);
+        chassis.turn_to_point(27.477, -47.41);
+        chassis.drive_to_point(27.477, -47.41);
+        chassis.turn_to_point(59.504, -47.634);
+        chassis.drive_to_point(59.504, -47.634);
+        chassis.turn_to_point(27.477, -47.41);
+        chassis.drive_to_point(27.477, -47.41);
+        chassis.turn_to_point(45.842, 0);
+        chassis.drive_to_point(45.842, 0);
+        chassis.turn_to_point(58.16, 0);
+        chassis.drive_to_point(58.16, 0);
+        chassis.turn_to_point(61.968, 0);
+        chassis.drive_to_point(61.968, 0);
+        chassis.turn_to_point(45.842, 0);
+        chassis.drive_to_point(45.842, 0);
+        chassis.turn_to_point(23.445, -23.445);
+        chassis.drive_to_point(23.445, -23.445);
+        chassis.turn_to_point(12.023, -11.575);
+        chassis.drive_to_point(12.023, -11.575);
+        chassis.turn_to_point(22.325, 2.087);
+        chassis.drive_to_point(22.325, 2.087);
+        chassis.turn_to_point(23.221, 19.557);
+        chassis.drive_to_point(23.221, 19.557);
+        chassis.turn_to_point(37.555, 47.105);
+        chassis.drive_to_point(37.555, 47.105);
+        chassis.turn_to_point(29.268, 47.105);
+        chassis.drive_to_point(29.268, 47.105);
+        chassis.turn_to_point(57.265, 46.657);
+        chassis.drive_to_point(57.265, 46.657);
+        chassis.turn_to_point(24.117, 60.096);
+        chassis.drive_to_point(24.117, 60.096);
+        chassis.turn_to_point(-24.26, 60.096);
+        chassis.drive_to_point(-24.26, 60.096);
+        chassis.turn_to_point(-44.866, 47.105);
+        chassis.drive_to_point(-44.866, 47.105);
+        chassis.turn_to_point(-30.755, 47.105);
+        chassis.drive_to_point(-30.755, 47.105);
+        chassis.turn_to_point(-59.2, 47.105);
+        chassis.drive_to_point(-59.2, 47.105);
+        chassis.turn_to_point(-30.755, 47.105);
+        chassis.drive_to_point(-30.755, 47.105);
+        chassis.turn_to_point(-62.335, 19.781);
+        chassis.drive_to_point(-62.335, 19.781);
+        chassis.turn_to_point(-62.335, 0.968);
+        chassis.drive_to_point(-62.335, 0.968);
+        chassis.turn_to_point(27.158, -27.867);
+        chassis.drive_to_point(27.158, -27.867);
 
     return "";
 }
@@ -198,78 +276,10 @@ std::string red_right_elim(bool calibrate, auto_variation var, bool get_name) {
 std::string skills(bool calibrate, auto_variation var, bool get_name) {
     if (get_name) { return "skills"; }
     if (calibrate) {
-        chassis.set_coordinates(0, 0, 0);
-
-        chassis.turn_to_point(-146.954, 0);
-        chassis.drive_to_point(-146.954, 0);
-        chassis.turn_to_point(-157.762, 0);
-        chassis.drive_to_point(-157.762, 0);
-        chassis.turn_to_point(-121.354, 0, {.angle_offset = 180});
-        chassis.drive_to_point(-121.354, 0);
-        chassis.turn_to_point(-61.052, -58.982);
-        chassis.drive_to_point(-61.052, -58.982);
-        chassis.turn_to_point(-26.92, -28.831);
-        chassis.drive_to_point(-26.92, -28.831);
-        chassis.turn_to_point(-121.923, -119.852, {.angle_offset = 180});
-        chassis.drive_to_point(-121.923, -119.852);
-        chassis.turn_to_point(-157.763, -120.421);
-        chassis.drive_to_point(-157.763, -120.421);
-        chassis.turn_to_point(-121.923, -119.852, {.angle_offset = 180});
-        chassis.drive_to_point(-121.923, -119.852);
-        chassis.turn_to_point(-61.051, -152.4, {.angle_offset = 180});
-        chassis.drive_to_point(-61.051, -152.4);
-        chassis.turn_to_point(0, -152.4, {.angle_offset = 180});
-        chassis.drive_to_point(0, -152.4);
-        chassis.turn_to_point(61.051, -152.4, {.angle_offset = 180});
-        chassis.drive_to_point(61.051, -152.4);
-        chassis.turn_to_point(89.701, -120.421, {.angle_offset = 180});
-        chassis.drive_to_point(89.701, -120.421);
-        chassis.turn_to_point(69.791, -120.421, {.angle_offset = 180});
-        chassis.drive_to_point(69.791, -120.421);
-        chassis.turn_to_point(151.141, -120.99);
-        chassis.drive_to_point(151.141, -120.99);
-        chassis.turn_to_point(69.791, -120.421, {.angle_offset = 180});
-        chassis.drive_to_point(69.791, -120.421);
-        chassis.turn_to_point(116.439, 0, {.angle_offset = 180});
-        chassis.drive_to_point(116.439, 0);
-        chassis.turn_to_point(147.726, 0);
-        chassis.drive_to_point(147.726, 0);
-        chassis.turn_to_point(157.399, 0);
-        chassis.drive_to_point(157.399, 0);
-        chassis.turn_to_point(116.439, 0, {.angle_offset = 180});
-        chassis.drive_to_point(116.439, 0);
-        chassis.turn_to_point(59.551, -59.551, {.angle_offset = 180});
-        chassis.drive_to_point(59.551, -59.551);
-        chassis.turn_to_point(30.538, -29.4, {.angle_offset = 180});
-        chassis.drive_to_point(30.538, -29.4);
-        chassis.turn_to_point(56.706, 5.302, {.angle_offset = 180});
-        chassis.drive_to_point(56.706, 5.302);
-        chassis.turn_to_point(58.982, 49.675);
-        chassis.drive_to_point(58.982, 49.675);
-        chassis.turn_to_point(95.39, 119.647);
-        chassis.drive_to_point(95.39, 119.647);
-        chassis.turn_to_point(74.341, 119.647, {.angle_offset = 180});
-        chassis.drive_to_point(74.341, 119.647);
-        chassis.turn_to_point(145.452, 118.51);
-        chassis.drive_to_point(145.452, 118.51);
-        chassis.turn_to_point(61.257, 152.644, {.angle_offset = 180});
-        chassis.drive_to_point(61.257, 152.644);
-        chassis.turn_to_point(-61.62, 152.644, {.angle_offset = 180});
-        chassis.drive_to_point(-61.62, 152.644);
-        chassis.turn_to_point(-113.959, 119.647, {.angle_offset = 180});
-        chassis.drive_to_point(-113.959, 119.647);
-        chassis.turn_to_point(-78.119, 119.647, {.angle_offset = 180});
-        chassis.drive_to_point(-78.119, 119.647);
-        chassis.turn_to_point(-150.367, 119.647);
-        chassis.drive_to_point(-150.367, 119.647);
-        chassis.turn_to_point(-78.119, 119.647, {.angle_offset = 180});
-        chassis.drive_to_point(-78.119, 119.647);
-        chassis.turn_to_point(-158.331, 50.244);
-        chassis.drive_to_point(-158.331, 50.244);
-        chassis.turn_to_point(-158.331, 2.459);
-        chassis.drive_to_point(-158.331, 2.459);
+        chassis.set_coordinates(-121.354, 0, 0);
         return "";
     }
+        
 
     return "";
 }

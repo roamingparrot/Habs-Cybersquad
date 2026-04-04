@@ -48,7 +48,7 @@ void Assembly::handleIntake() {
     } else if (Controller.ButtonLeft.pressing()) {
         intake_motors.spin(vex::reverse, 12, volt);
     } else if (Controller.ButtonUp.pressing()) {
-        intake_motors.spin(vex::reverse, 6, volt);
+        intake_motors.spin(vex::reverse, 12, volt);
     } else if (!Controller.ButtonL1.pressing() && !Controller.ButtonL2.pressing()) {
         // Only stop if outtake buttons aren't controlling the intake
         intake_motors.stop(vex::brakeType::brake);
@@ -97,8 +97,8 @@ void Assembly::pto_control() {
         }
 
         if (pto_in_outtake) {
-            left_back_motor->spin(fwd, -12, volt);
-            right_back_motor->spin(fwd, -12, volt);
+            left_back_motor->spin(fwd, -8, volt);
+            right_back_motor->spin(fwd, -8, volt);
         }
     } else {
         if (pto_piston_switching) {
