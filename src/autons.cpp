@@ -170,6 +170,7 @@ std::string red_right_winpoint(bool calibrate, auto_variation var, bool get_name
         chassis.set_coordinates(-47.777, 0, 270);
         return "";
     }
+        assembly.matchloader.set(true);
         // assembly.intake_motors.stop(vex::brakeType::brake);
         assembly.intake_motors.spin(fwd, 12, volt);
         chassis.drive_to_point(-30.856, 0);
@@ -185,6 +186,8 @@ std::string red_right_winpoint(bool calibrate, auto_variation var, bool get_name
         chassis.drive_to_point(-62.111, 0);
         chassis.turn_to_point(-47.777, 0);
         chassis.drive_to_point(-47.777, 0);
+        chassis.reset_axis(front_sensor, left_wall, 5);
+        chassis.reset_axis(left_sensor, bottom_wall, 5);
         chassis.turn_to_point(-24.036, -23.221);
         chassis.drive_to_point(-24.036, -23.221);
         chassis.turn_to_point(-10.598, -11.351);
