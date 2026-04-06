@@ -68,8 +68,6 @@ public:
 
     float pursuit_lookahead_distance; // Radius of the look-ahead circle, in inches.
 
-    float heading_fade_distance; // Distance over which heading correction fades to 0 during final approach (inches).
-
     float control_throttle_deadband; // Deadband percent for the throttle axis.
     float control_throttle_min_output; // Minimum throttle output percent after deadband.
     float control_throttle_curve_gain; // Expo gain for throttle axis (1 linear, 1.06 very curvy).
@@ -659,7 +657,6 @@ struct drive_to_point_params {
     float min_voltage = chassis.drive_min_voltage;
     float max_voltage = chassis.drive_max_voltage;
     float heading_max_voltage = chassis.heading_max_voltage;
-    float heading_fade_distance = chassis.heading_fade_distance;
     float settle_error = chassis.drive_settle_error;
     float settle_time = chassis.drive_settle_time;
     float timeout = chassis.drive_timeout;
@@ -711,7 +708,6 @@ struct follow_path_params {
     float min_voltage = chassis.drive_min_voltage;
     float max_voltage = chassis.drive_max_voltage;
     float heading_max_voltage = chassis.heading_max_voltage;
-    float heading_fade_distance = chassis.heading_fade_distance;
     float settle_error = chassis.drive_settle_error;
     float settle_time = chassis.drive_settle_time;
     float timeout = chassis.drive_timeout;
@@ -1165,31 +1161,35 @@ inline void Chassis::drive_to_point(float X_position, float Y_position, const dr
         const drive_to_point_params p = g_drive_to_point_params_buffer;
 
         bool line_settled = false;
-        float current_x = chassis.get_X_position();
-        float current_y = chassis.get_Y_position();
-        bool prev_line_settled = is_line_settled(x_pos, y_pos, heading, current_x, current_y);
-        float drive_error = hypot(x_pos - current_x, y_pos - current_y);
+        bool prev_line_settled = is_line_settled(x_pos, y_pos, heading, chassis.get_X_position(), chassis.get_Y_position());
+        float drive_error = hypot(x_pos - chassis.get_X_position(), y_pos - chassis.get_Y_position());
         float prev_drive_error = drive_error;
 
         while(!chassis.pid.is_settled()){
-            current_x = chassis.get_X_position();
-            current_y = chassis.get_Y_position();
-            float current_heading = chassis.get_absolute_heading();
-
-            line_settled = is_line_settled(x_pos, y_pos, heading, current_x, current_y);
+            line_settled = is_line_settled(x_pos, y_pos, heading, chassis.get_X_position(), chassis.get_Y_position());
             if (line_settled && !prev_line_settled) { break; }
             prev_line_settled = line_settled;
-
-            drive_error = hypot(x_pos - current_x, y_pos - current_y);
+    
+            drive_error = hypot(x_pos - chassis.get_X_position(), y_pos - chassis.get_Y_position());
             chassis.distance_traveled += std::abs(drive_error - prev_drive_error);
             prev_drive_error = drive_error;
 
+            float heading_error = reduce_negative_180_to_180(to_deg(atan2(x_pos - chassis.get_X_position(), y_pos - chassis.get_Y_position())) - chassis.get_absolute_heading());
             float drive_output = chassis.pid.compute(drive_error);
-
-            drive_output = clamp(drive_output, -p.max_voltage, p.max_voltage);
+    
+            float heading_scale_factor = cos(to_rad(heading_error));
+            drive_output *= heading_scale_factor;
+            heading_error = reduce_negative_90_to_90(heading_error);
+            float heading_output = chassis.pid_2.compute(heading_error);
+            
+            if (drive_error < p.settle_error) { heading_output = 0; }
+    
+            drive_output = clamp(drive_output, -fabs(heading_scale_factor) * p.max_voltage, fabs(heading_scale_factor) * p.max_voltage);
+            heading_output = clamp(heading_output, -p.heading_max_voltage, p.heading_max_voltage);
+    
             drive_output = clamp_min_voltage(drive_output, p.min_voltage);
-
-            chassis.drive_with_voltage(drive_output, drive_output);
+    
+            chassis.drive_with_voltage(left_voltage_scaling(drive_output, heading_output), right_voltage_scaling(drive_output, heading_output));
             vex::task::sleep(10);
         }
 
@@ -1328,14 +1328,11 @@ inline void Chassis::follow_path(std::vector<point> path, const follow_path_para
             point end = path[i+1]; // The next waypoint
   
             while (dist(chassis.odom.position, end) > p.lookahead_distance) {
-                point current_position = chassis.odom.position;
-                float current_heading = chassis.get_absolute_heading();
-
                 // Find the point(s) of intersection between a circle centered around our global position with the radius of our
                 // lookahead distance and a line segment formed between our starting/ending points.
                 // This can be 0-2 points depending on whether there are tangent, secant, or no intersections.
-                std::vector<point> intersections = line_circle_intersections(current_position, p.lookahead_distance, start, end);
-
+                std::vector<point> intersections = line_circle_intersections(chassis.odom.position, p.lookahead_distance, start, end);
+  
                 // Choose the best intersection to go to, ensuring that we don't go backwards along the path.
                 if (intersections.size() == 2) {
                     // There are two intersections between our lookahead circle and the path. Find the one closest to the end of the line segment.
@@ -1349,27 +1346,27 @@ inline void Chassis::follow_path(std::vector<point> path, const follow_path_para
                     target_intersection = intersections[0];
                 }
 
+                point current_position = chassis.odom.position;
                 chassis.distance_traveled += dist(current_position, prev_position);
                 prev_position = current_position;
-
+  
                 // Move towards the target intersection with PID
-                float drive_error = dist(current_position, target_intersection);
+                float drive_error = dist(chassis.odom.position, target_intersection);
 
-                float heading_error = reduce_negative_180_to_180(to_deg(atan2(target_intersection.x - current_position.x, target_intersection.y - current_position.y)) - current_heading);
+                float heading_error = reduce_negative_180_to_180(to_deg(atan2(target_intersection.x - chassis.odom.position.x, target_intersection.y - chassis.odom.position.y)) - chassis.get_absolute_heading());
                 float drive_output = chassis.pid.compute(drive_error);
-
+  
+                float heading_scale_factor = cos(to_rad(heading_error));
+                drive_output *= heading_scale_factor;
                 heading_error = reduce_negative_90_to_90(heading_error);
                 float heading_output = chassis.pid_2.compute(heading_error);
-
-                if (p.heading_fade_distance > 0) {
-                    heading_output *= clamp(drive_error / p.heading_fade_distance, 0.0f, 1.0f);
-                }
+                
                 if (drive_error < p.settle_error) { heading_output = 0; }
-
-                drive_output = clamp(drive_output, -p.max_voltage, p.max_voltage);
+  
+                drive_output = clamp(drive_output, -fabs(heading_scale_factor) * p.max_voltage, fabs(heading_scale_factor) * p.max_voltage);
                 heading_output = clamp(heading_output, -p.heading_max_voltage, p.heading_max_voltage);
-
-                chassis.drive_with_voltage(left_voltage_scaling(drive_output, heading_output), right_voltage_scaling(drive_output, heading_output));
+  
+                chassis.drive_with_voltage(drive_output + heading_output, drive_output - heading_output);
                 task::sleep(10);
             }
         }
