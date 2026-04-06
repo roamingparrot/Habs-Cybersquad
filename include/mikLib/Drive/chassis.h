@@ -1165,20 +1165,26 @@ inline void Chassis::drive_to_point(float X_position, float Y_position, const dr
         const drive_to_point_params p = g_drive_to_point_params_buffer;
 
         bool line_settled = false;
-        bool prev_line_settled = is_line_settled(x_pos, y_pos, heading, chassis.get_X_position(), chassis.get_Y_position());
-        float drive_error = hypot(x_pos - chassis.get_X_position(), y_pos - chassis.get_Y_position());
+        float current_x = chassis.get_X_position();
+        float current_y = chassis.get_Y_position();
+        bool prev_line_settled = is_line_settled(x_pos, y_pos, heading, current_x, current_y);
+        float drive_error = hypot(x_pos - current_x, y_pos - current_y);
         float prev_drive_error = drive_error;
 
         while(!chassis.pid.is_settled()){
-            line_settled = is_line_settled(x_pos, y_pos, heading, chassis.get_X_position(), chassis.get_Y_position());
+            current_x = chassis.get_X_position();
+            current_y = chassis.get_Y_position();
+            float current_heading = chassis.get_absolute_heading();
+
+            line_settled = is_line_settled(x_pos, y_pos, heading, current_x, current_y);
             if (line_settled && !prev_line_settled) { break; }
             prev_line_settled = line_settled;
-    
-            drive_error = hypot(x_pos - chassis.get_X_position(), y_pos - chassis.get_Y_position());
+
+            drive_error = hypot(x_pos - current_x, y_pos - current_y);
             chassis.distance_traveled += std::abs(drive_error - prev_drive_error);
             prev_drive_error = drive_error;
 
-            float heading_error = reduce_negative_180_to_180(to_deg(atan2(x_pos - chassis.get_X_position(), y_pos - chassis.get_Y_position())) - chassis.get_absolute_heading());
+            float heading_error = reduce_negative_180_to_180(to_deg(atan2(x_pos - current_x, y_pos - current_y)) - current_heading);
             float drive_output = chassis.pid.compute(drive_error);
 
             heading_error = reduce_negative_90_to_90(heading_error);
@@ -1333,11 +1339,14 @@ inline void Chassis::follow_path(std::vector<point> path, const follow_path_para
             point end = path[i+1]; // The next waypoint
   
             while (dist(chassis.odom.position, end) > p.lookahead_distance) {
+                point current_position = chassis.odom.position;
+                float current_heading = chassis.get_absolute_heading();
+
                 // Find the point(s) of intersection between a circle centered around our global position with the radius of our
                 // lookahead distance and a line segment formed between our starting/ending points.
                 // This can be 0-2 points depending on whether there are tangent, secant, or no intersections.
-                std::vector<point> intersections = line_circle_intersections(chassis.odom.position, p.lookahead_distance, start, end);
-  
+                std::vector<point> intersections = line_circle_intersections(current_position, p.lookahead_distance, start, end);
+
                 // Choose the best intersection to go to, ensuring that we don't go backwards along the path.
                 if (intersections.size() == 2) {
                     // There are two intersections between our lookahead circle and the path. Find the one closest to the end of the line segment.
@@ -1351,14 +1360,13 @@ inline void Chassis::follow_path(std::vector<point> path, const follow_path_para
                     target_intersection = intersections[0];
                 }
 
-                point current_position = chassis.odom.position;
                 chassis.distance_traveled += dist(current_position, prev_position);
                 prev_position = current_position;
-  
-                // Move towards the target intersection with PID
-                float drive_error = dist(chassis.odom.position, target_intersection);
 
-                float heading_error = reduce_negative_180_to_180(to_deg(atan2(target_intersection.x - chassis.odom.position.x, target_intersection.y - chassis.odom.position.y)) - chassis.get_absolute_heading());
+                // Move towards the target intersection with PID
+                float drive_error = dist(current_position, target_intersection);
+
+                float heading_error = reduce_negative_180_to_180(to_deg(atan2(target_intersection.x - current_position.x, target_intersection.y - current_position.y)) - current_heading);
                 float drive_output = chassis.pid.compute(drive_error);
 
                 heading_error = reduce_negative_90_to_90(heading_error);
