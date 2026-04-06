@@ -22,7 +22,10 @@ void odom_constants(void) {
     default_constants();
     chassis.heading_max_voltage = 10;
     chassis.drive_max_voltage = 8;
-    chassis.drive_settle_error = 3;
+    chassis.drive_settle_error = 3.6;
+    chassis.drive_settle_time = 90;
+    chassis.turn_settle_error = 1.8;
+    chassis.turn_settle_time = 90;
     chassis.boomerang_lead = .5;
     chassis.boomerang_setback = 2;    
 }
