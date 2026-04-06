@@ -68,6 +68,8 @@ public:
 
     float pursuit_lookahead_distance; // Radius of the look-ahead circle, in inches.
 
+    float heading_fade_distance; // Distance over which heading correction fades to 0 during final approach (inches).
+
     float control_throttle_deadband; // Deadband percent for the throttle axis.
     float control_throttle_min_output; // Minimum throttle output percent after deadband.
     float control_throttle_curve_gain; // Expo gain for throttle axis (1 linear, 1.06 very curvy).
@@ -657,6 +659,7 @@ struct drive_to_point_params {
     float min_voltage = chassis.drive_min_voltage;
     float max_voltage = chassis.drive_max_voltage;
     float heading_max_voltage = chassis.heading_max_voltage;
+    float heading_fade_distance = chassis.heading_fade_distance;
     float settle_error = chassis.drive_settle_error;
     float settle_time = chassis.drive_settle_time;
     float timeout = chassis.drive_timeout;
@@ -708,6 +711,7 @@ struct follow_path_params {
     float min_voltage = chassis.drive_min_voltage;
     float max_voltage = chassis.drive_max_voltage;
     float heading_max_voltage = chassis.heading_max_voltage;
+    float heading_fade_distance = chassis.heading_fade_distance;
     float settle_error = chassis.drive_settle_error;
     float settle_time = chassis.drive_settle_time;
     float timeout = chassis.drive_timeout;
@@ -1176,19 +1180,20 @@ inline void Chassis::drive_to_point(float X_position, float Y_position, const dr
 
             float heading_error = reduce_negative_180_to_180(to_deg(atan2(x_pos - chassis.get_X_position(), y_pos - chassis.get_Y_position())) - chassis.get_absolute_heading());
             float drive_output = chassis.pid.compute(drive_error);
-    
-            float heading_scale_factor = cos(to_rad(heading_error));
-            drive_output *= heading_scale_factor;
+
             heading_error = reduce_negative_90_to_90(heading_error);
             float heading_output = chassis.pid_2.compute(heading_error);
-            
+
+            if (p.heading_fade_distance > 0) {
+                heading_output *= clamp(drive_error / p.heading_fade_distance, 0.0f, 1.0f);
+            }
             if (drive_error < p.settle_error) { heading_output = 0; }
-    
-            drive_output = clamp(drive_output, -fabs(heading_scale_factor) * p.max_voltage, fabs(heading_scale_factor) * p.max_voltage);
+
+            drive_output = clamp(drive_output, -p.max_voltage, p.max_voltage);
             heading_output = clamp(heading_output, -p.heading_max_voltage, p.heading_max_voltage);
-    
+
             drive_output = clamp_min_voltage(drive_output, p.min_voltage);
-    
+
             chassis.drive_with_voltage(left_voltage_scaling(drive_output, heading_output), right_voltage_scaling(drive_output, heading_output));
             vex::task::sleep(10);
         }
@@ -1355,18 +1360,19 @@ inline void Chassis::follow_path(std::vector<point> path, const follow_path_para
 
                 float heading_error = reduce_negative_180_to_180(to_deg(atan2(target_intersection.x - chassis.odom.position.x, target_intersection.y - chassis.odom.position.y)) - chassis.get_absolute_heading());
                 float drive_output = chassis.pid.compute(drive_error);
-  
-                float heading_scale_factor = cos(to_rad(heading_error));
-                drive_output *= heading_scale_factor;
+
                 heading_error = reduce_negative_90_to_90(heading_error);
                 float heading_output = chassis.pid_2.compute(heading_error);
-                
+
+                if (p.heading_fade_distance > 0) {
+                    heading_output *= clamp(drive_error / p.heading_fade_distance, 0.0f, 1.0f);
+                }
                 if (drive_error < p.settle_error) { heading_output = 0; }
-  
-                drive_output = clamp(drive_output, -fabs(heading_scale_factor) * p.max_voltage, fabs(heading_scale_factor) * p.max_voltage);
+
+                drive_output = clamp(drive_output, -p.max_voltage, p.max_voltage);
                 heading_output = clamp(heading_output, -p.heading_max_voltage, p.heading_max_voltage);
-  
-                chassis.drive_with_voltage(drive_output + heading_output, drive_output - heading_output);
+
+                chassis.drive_with_voltage(left_voltage_scaling(drive_output, heading_output), right_voltage_scaling(drive_output, heading_output));
                 task::sleep(10);
             }
         }

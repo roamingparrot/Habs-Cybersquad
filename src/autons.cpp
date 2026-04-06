@@ -27,7 +27,8 @@ void odom_constants(void) {
     chassis.turn_settle_error = 1.5;
     chassis.turn_settle_time = 90;
     chassis.boomerang_lead = .5;
-    chassis.boomerang_setback = 2;    
+    chassis.boomerang_setback = 2;
+    chassis.heading_fade_distance = 8;
 }
 
 std::string template_auto(bool calibrate, auto_variation var, bool get_name) {
@@ -129,12 +130,13 @@ std::string blue_right_sawp(bool calibrate, auto_variation var, bool get_name) {
     chassis.turn_to_point(46.628, 45.161);
     chassis.drive_to_point(46.628, 45.161);
 
-    chassis.turn_to_point(57.0, 45.161);
+    chassis.turn_to_point(57.5, 45.161);
     assembly.matchloader.set(false);
     assembly.jumbler.set(false);
     assembly.intake_motors.spin(fwd, 12, volt);
     wait(250,msec);
-    chassis.drive_to_point(57.0, 45.161);
+    chassis.drive_to_point(57.5, 45.161);
+    chassis.turn_to_point(25.0, 45.161, {.angle_offset = 180});
     wait(600, msec);
     
 
