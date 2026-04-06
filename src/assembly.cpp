@@ -97,8 +97,9 @@ void Assembly::pto_control() {
         }
 
         if (pto_in_outtake) {
-            left_back_motor->spin(fwd, -8, volt);
-            right_back_motor->spin(fwd, -8, volt);
+            int pto_voltage = Controller.ButtonL1.pressing() ? -12 : -8;
+            left_back_motor->spin(fwd, pto_voltage, volt);
+            right_back_motor->spin(fwd, pto_voltage, volt);
         }
     } else {
         if (pto_piston_switching) {

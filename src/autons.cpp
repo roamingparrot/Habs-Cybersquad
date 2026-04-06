@@ -118,7 +118,7 @@ std::string blue_right_winpoint(bool calibrate, auto_variation var, bool get_nam
 }
 std::string blue_right_sawp(bool calibrate, auto_variation var, bool get_name) { 
     if (get_name) { return "blue right sawp"; }
-    
+
     if (calibrate) {
         chassis.set_coordinates(48.143, 16.475, 0);
         return "";
@@ -129,19 +129,26 @@ std::string blue_right_sawp(bool calibrate, auto_variation var, bool get_name) {
     chassis.turn_to_point(46.628, 45.161);
     chassis.drive_to_point(46.628, 45.161);
 
-    chassis.turn_to_point(58.0, 45.161);
+    chassis.turn_to_point(57.0, 45.161);
     assembly.matchloader.set(false);
     assembly.jumbler.set(false);
     assembly.intake_motors.spin(fwd, 12, volt);
-    wait(500,msec);
-    chassis.drive_to_point(58.0, 45.161);
-    wait(3000, msec);
+    wait(250,msec);
+    chassis.drive_to_point(57.0, 45.161);
+    wait(600, msec);
     
 
-    chassis.turn_to_point(30.0, 45.161, {.angle_offset = 180});
-    chassis.drive_to_point(30.0, 45.161);
+    chassis.turn_to_point(25.0, 45.161, {.angle_offset = 180});
+    chassis.drive_to_point(25.0, 45.161);
+
     assembly.jumbler.set(true);
-    assembly.pto_piston.set(true);
+    assembly.pto_piston.set(PTO_OUTTAKE_STATE);
+
+    wait(100, msec);
+
+    assembly.left_back_motor->spin(fwd, -12, volt);
+    assembly.right_back_motor->spin(fwd, -12, volt);
+    assembly.intake_motors.spin(fwd, 12, volt);
 
 
     /*
@@ -194,6 +201,7 @@ std::string blue_right_sawp(bool calibrate, auto_variation var, bool get_name) {
 
     return "";
 }
+
 std::string blue_right_elim(bool calibrate, auto_variation var, bool get_name) {
     if (get_name) { return "blue right elim"; }
     if (calibrate) {
