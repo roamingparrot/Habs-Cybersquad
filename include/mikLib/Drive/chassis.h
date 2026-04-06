@@ -1184,23 +1184,12 @@ inline void Chassis::drive_to_point(float X_position, float Y_position, const dr
             chassis.distance_traveled += std::abs(drive_error - prev_drive_error);
             prev_drive_error = drive_error;
 
-            float heading_error = reduce_negative_180_to_180(to_deg(atan2(x_pos - current_x, y_pos - current_y)) - current_heading);
             float drive_output = chassis.pid.compute(drive_error);
 
-            heading_error = reduce_negative_90_to_90(heading_error);
-            float heading_output = chassis.pid_2.compute(heading_error);
-
-            if (p.heading_fade_distance > 0) {
-                heading_output *= clamp(drive_error / p.heading_fade_distance, 0.0f, 1.0f);
-            }
-            if (drive_error < p.settle_error) { heading_output = 0; }
-
             drive_output = clamp(drive_output, -p.max_voltage, p.max_voltage);
-            heading_output = clamp(heading_output, -p.heading_max_voltage, p.heading_max_voltage);
-
             drive_output = clamp_min_voltage(drive_output, p.min_voltage);
 
-            chassis.drive_with_voltage(left_voltage_scaling(drive_output, heading_output), right_voltage_scaling(drive_output, heading_output));
+            chassis.drive_with_voltage(drive_output, drive_output);
             vex::task::sleep(10);
         }
 

@@ -21,6 +21,8 @@ void pre_auton() {
 void auton(void) {
     // Ensure PTO is in drive mode for autonomous
     assembly.pto_piston.set(!PTO_OUTTAKE_STATE);
+    // Set uniform brake type on all drive motors
+    chassis.set_brake_type(vex::brakeType::hold);
     UI.stop();
     auton_scr->start_auton();
 }
