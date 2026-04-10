@@ -12,7 +12,7 @@ void relative_mode_constants() {
 
 void odom_mode_constants() {
 	odom_constants();
-	chassis.set_drive_constants(10, 0, 0, 0, 0);
+	chassis.set_drive_constants(10, 1.5, 0.07, 10, 8);
 }
 
 void test_drive() {
@@ -322,7 +322,7 @@ void config_tune_swing() {
 
 	int y_min = 0;
 	int y_max = 360;
-	int time_spent_graphing_ms = 5000; 
+	int time_spent_graphing_ms = 3000; 
 
 	graph_scr->set_plot_bounds(y_min, y_max, 0, time_spent_graphing_ms, 1, 1);
 	graph_scr->set_plot({

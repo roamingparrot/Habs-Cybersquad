@@ -8,8 +8,8 @@ void default_constants(void) {
 
     // Each constant set is in the form of (maxVoltage, kP, kI, kD, startI).
     chassis.set_turn_constants(12, .437, .0215, 3.686, 15);
-    chassis.set_drive_constants(10, 1.5, 0, 10, 0);
-    chassis.set_heading_constants(6, .4, 0, 1, 0);
+    chassis.set_drive_constants(12, 1.4, 0.02, 14, 0);
+    chassis.set_heading_constants(0, .2, 0, 1, 0);
     chassis.set_swing_constants(12, .437, .0295, 3.486, 15);
 
     // Each exit condition set is in the form of (settle_error, settle_time, timeout).
@@ -20,12 +20,12 @@ void default_constants(void) {
 
 void odom_constants(void) {
     default_constants();
-    chassis.heading_max_voltage = 10;
-    chassis.drive_max_voltage = 8;
-    chassis.drive_settle_error = 3;
+    chassis.heading_max_voltage = 12;
+    chassis.drive_max_voltage = 12;
+    chassis.drive_settle_error = 1.5;
     chassis.drive_settle_time = 90;
     chassis.turn_settle_error = 1.5;
-    chassis.turn_settle_time = 90;
+    chassis.turn_settle_time = 100;
     chassis.boomerang_lead = .5;
     chassis.boomerang_setback = 2;    
 }
@@ -45,7 +45,7 @@ std::string template_auto(bool calibrate, auto_variation var, bool get_name) {
         chassis.set_coordinates(55, 23.5, 90);
     
         /* Example of turning before auto is ran */
-        chassis.turn_max_voltage = 6; 
+        chassis.turn_max_voltage = 12;
         chassis.turn_to_angle(45);
 
         return "";
@@ -120,81 +120,73 @@ std::string blue_right_sawp(bool calibrate, auto_variation var, bool get_name) {
     if (get_name) { return "blue right sawp"; }
 
     if (calibrate) {
-        chassis.set_coordinates(48.143, 16.475, 0);
+        chassis.set_coordinates(46.628, 16.475, 0);
         return "";
     }
 
+    odom_constants();
+
     assembly.matchloader.set(true);
-    assembly.jumbler.set(true);
-    chassis.turn_to_point(46.628, 45.161);
-    chassis.drive_to_point(46.628, 45.161);
-
-    chassis.turn_to_point(57.0, 45.161);
-    assembly.matchloader.set(false);
-    assembly.jumbler.set(false);
-    assembly.intake_motors.spin(fwd, 12, volt);
-    wait(250,msec);
-    chassis.drive_to_point(57.0, 45.161);
-    wait(600, msec);
-    
-
-    chassis.turn_to_point(25.0, 45.161, {.angle_offset = 180});
-    chassis.drive_to_point(25.0, 45.161);
-
     assembly.jumbler.set(true);
     assembly.pto_piston.set(PTO_OUTTAKE_STATE);
 
-    wait(100, msec);
+    chassis.drive_to_point(46.628, 45.0);
+
+    chassis.turn_to_point(59.5, 45.0);
+    assembly.matchloader.set(false);
+    assembly.jumbler.set(false);
+    assembly.intake_motors.spin(fwd, 12, volt);
+    chassis.drive_to_point(59.5, 45.0, {.timeout = 900, .min_voltage = 3});
+
+    wait(300, msec);
+
+    chassis.drive_to_pose(28.0, 47.5, 90, {.timeout = 1200, .max_voltage = 12, .min_voltage = 3, .settle_error = 2.5});
+
+    assembly.jumbler.set(true);
+    assembly.left_back_motor->spin(fwd, -12, volt);
+    assembly.right_back_motor->spin(fwd, -12, volt);
+    assembly.intake_motors.spin(fwd, 12, volt);
+    
+    assembly.matchloader.set(true);
+
+    wait(700, msec);
+
+    assembly.left_back_motor->stop();
+    assembly.right_back_motor->stop();
+
+    assembly.jumbler.set(false);
+    assembly.pto_piston.set(!PTO_OUTTAKE_STATE);
+
+    // chassis.turn_to_point(22.0, 22.0);
+    chassis.drive_to_pose(22.0, 22.0, 225, {.lead = 0.5});
+    chassis.turn_to_point(22.0, -22.0);
+    chassis.drive_to_point(22.0, -22.0);
+
+    chassis.turn_to_point(10.5, -12.5, {.angle_offset = 180}); // do not remove
+    chassis.drive_to_pose(10.5, -12.5, 135, {.lead = 0.3});
+
+
+    assembly.pto_piston.set(PTO_OUTTAKE_STATE);
+    assembly.jumbler.set(true);
+    assembly.descorer.set(true);
+
+    wait(50, msec);
 
     assembly.left_back_motor->spin(fwd, -12, volt);
     assembly.right_back_motor->spin(fwd, -12, volt);
     assembly.intake_motors.spin(fwd, 12, volt);
 
-
-    /*
-    wait(2000, msec);
-
-    assembly.matchloader.set(true);
-    
-    assembly.matchloader.set(true);
-    assembly.jumbler.set(false);
-    chassis.turn_to_point(39.45, 46.3);
-    chassis.drive_to_point(39.45, 46.3);
-    chassis.turn_to_point(22.377, 27.546);
-    chassis.drive_to_point(22.377, 27.546);
-    assembly.matchloader.set(false);
-    wait(1000, msec);
-
-    chassis.turn_to_point(22.377, -20.968);
-    assembly.matchloader.set(true);
-    chassis.drive_to_point(22.377, -20.968);
-    assembly.matchloader.set(false);
     wait(500, msec);
-    chassis.turn_to_point(14.39, -14.8 ,{.angle_offset = 180});
-    chassis.drive_to_point(14.39, -14.8);
-    assembly.jumbler.set(true);
-    assembly.goalControl.set(false);
-    assembly.pto_piston.set(true);
-    
-    wait(1000, msec);
-    
-    
 
-    chassis.turn_to_point(48.169, -47.338);
-    chassis.drive_to_point(48.169, -47.338);
-    assembly.jumbler.set(false);
-    chassis.turn_to_point(59.416, -47.338);
-    chassis.drive_to_point(59.416, -47.338);
+    assembly.pto_piston.set(PTO_OUTTAKE_STATE);
+    wait(50, msec);
 
-    chassis.turn_to_point(28.416, -47.338 ,{.angle_offset = 180});
-    chassis.drive_to_point(28.416, -47.338);
-    assembly.jumbler.set(true);
-    assembly.goalControl.set(true);
-    assembly.pto_piston.set(true);
+    chassis.drive_to_pose(59.5, -46.5, 90, {.lead = 0.4, .wait = false});
+    wait(1200, msec);
+    assembly.matchloader.set(false);
+    chassis.wait();
+
     
-    wait(1000, msec);
-    
-    */
 
     
 
