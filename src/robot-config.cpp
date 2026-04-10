@@ -63,7 +63,7 @@ Assembly assembly(
 		mik::motor(PORT17, true, green_18_1, "intake_motor_b")
 	}),
 	mik::piston(PORT_E),  // matchloader
-	mik::piston(PORT_A),  // goalControl
+	mik::piston(PORT_A),  // goal_control
 	mik::piston(PORT_G),  // descorer
 	mik::piston(PORT_F),  // jumbler
 	mik::piston(PORT_H, !PTO_OUTTAKE_STATE),

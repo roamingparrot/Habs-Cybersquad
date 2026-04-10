@@ -9,7 +9,7 @@ public:
     Assembly(
         mik::motor_group intake_motors,
         mik::piston matchloader,
-        mik::piston goalControl,
+        mik::piston goal_control,
         mik::piston descorer,
         mik::piston jumbler,
         mik::piston pto_piston,
@@ -35,7 +35,7 @@ public:
 
     mik::motor_group intake_motors;
     mik::piston matchloader;
-    mik::piston goalControl;
+    mik::piston goal_control;
     mik::piston descorer;
     mik::piston jumbler;
     mik::piston pto_piston;

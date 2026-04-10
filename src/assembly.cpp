@@ -5,7 +5,7 @@ using namespace vex;
 Assembly::Assembly(
     mik::motor_group intake_motors,
     mik::piston matchloader,
-    mik::piston goalControl,
+    mik::piston goal_control,
     mik::piston descorer,
     mik::piston jumbler,
     mik::piston pto_piston,
@@ -14,7 +14,7 @@ Assembly::Assembly(
 ) :
     intake_motors(intake_motors),
     matchloader(matchloader),
-    goalControl(goalControl),
+    goal_control(goal_control),
     descorer(descorer),
     jumbler(jumbler),
     pto_piston(pto_piston),
@@ -74,7 +74,7 @@ void Assembly::handleOuttake() {
 void Assembly::handleDescorer() {
     if (Controller.ButtonR2.pressing() && cooldownTimerM.time(msec) > 700) {
         hammer = !hammer;
-        goalControl.set(hammer);
+        goal_control.set(hammer);
         cooldownTimerM.reset();
     }
 }
